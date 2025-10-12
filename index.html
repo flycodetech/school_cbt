@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamFocus - Computer Based Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 20px 0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-text {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .tagline {
+            text-align: center;
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        h2 {
+            color: #2a5298;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: #2a5298;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(42, 82, 152, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            background: #2a5298;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #1e3c72;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .subject-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .subject-card.selected {
+            border-color: #2a5298;
+            background-color: #e3f2fd;
+        }
+
+        .subject-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #2a5298;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .subject-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #2a5298;
+        }
+
+        .subject-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .subject-duration {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .selection-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+            color: #2a5298;
+        }
+
+        .timer-container {
+            background: #2a5298;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timer {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .progress-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: #2a5298;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 600;
+            color: #2a5298;
+        }
+
+        .question-container {
+            margin-bottom: 25px;
+        }
+
+        .question-number {
+            font-weight: 600;
+            color: #2a5298;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            background: #f8f9fa;
+            border-color: #2a5298;
+        }
+
+        .option.selected {
+            background: #e3f2fd;
+            border-color: #2a5298;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .result-container {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: #2a5298;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            font-size: 2.5rem;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .subject-score {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .class-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2a5298;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .class-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .class-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .class-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .class-card.selected {
+            border-color: #2a5298;
+            background-color: #e3f2fd;
+        }
+
+        .class-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            
+            .btn {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .subject-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .class-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo">
+                    <span style="color: #2a5298; font-weight: bold; font-size: 1.8rem;">EF</span>
+                </div>
+                <div class="logo-text">ExamFocus</div>
+            </div>
+            <div class="tagline">Your Pathway to Academic Excellence</div>
+        </header>
+
+        <!-- Login Section -->
+        <section id="login-section" class="card">
+            <h2>Student Information</h2>
+            <div class="form-group">
+                <label for="student-name">Full Name</label>
+                <input type="text" id="student-name" placeholder="Enter your full name">
+            </div>
+            <div class="form-group">
+                <label for="student-class">Select Your Class</label>
+                <div class="class-section">
+                    <div class="section-title">Junior Secondary School</div>
+                    <div class="class-grid">
+                        <div class="class-card" data-class="jss1">
+                            <div class="class-name">JSS 1</div>
+                        </div>
+                        <div class="class-card" data-class="jss2">
+                            <div class="class-name">JSS 2</div>
+                        </div>
+                        <div class="class-card" data-class="jss3">
+                            <div class="class-name">JSS 3</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="class-section">
+                    <div class="section-title">Senior Secondary School</div>
+                    <div class="class-grid">
+                        <div class="class-card" data-class="ss1">
+                            <div class="class-name">SS 1</div>
+                        </div>
+                        <div class="class-card" data-class="ss2">
+                            <div class="class-name">SS 2</div>
+                        </div>
+                        <div class="class-card" data-class="ss3">
+                            <div class="class-name">SS 3</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button id="start-exam-btn" class="btn">Continue to Subject Selection</button>
+        </section>
+
+        <!-- Subject Selection Section -->
+        <section id="subject-section" class="card hidden">
+            <h2>Select Your Subjects</h2>
+            <p id="class-info">Please select exactly 6 subjects for your exam. You have 1 hour 30 minutes for each subject.</p>
+            
+            <div class="selection-info" id="selection-info">
+                You have selected <span id="selected-count">0</span> out of 6 subjects
+            </div>
+            
+            <div class="subject-grid" id="subject-grid">
+                <!-- Subjects will be dynamically inserted based on class selection -->
+            </div>
+            
+            <button id="confirm-subjects-btn" class="btn hidden" style="margin-top: 20px;">Confirm Selection & Start Exam</button>
+        </section>
+
+        <!-- Exam Section -->
+        <section id="exam-section" class="card hidden">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="exam-progress" style="width: 0%"></div>
+                </div>
+                <div class="progress-text" id="progress-text">Subject 1 of 6: <span id="current-subject-name">English</span></div>
+            </div>
+            
+            <div class="timer-container">
+                <div>
+                    <div>Subject: <span id="current-subject">English</span></div>
+                    <div>Question: <span id="current-question">1</span> of <span id="total-questions">5</span></div>
+                </div>
+                <div class="timer" id="timer">01:30:00</div>
+            </div>
+            
+            <div class="question-container">
+                <div class="question-number">Question <span id="question-number">1</span>:</div>
+                <div class="question-text" id="question-text">What is the capital of France?</div>
+                
+                <div class="options-container" id="options-container">
+                    <!-- Options will be dynamically inserted here -->
+                </div>
+            </div>
+            
+            <div class="navigation-buttons">
+                <button id="prev-btn" class="btn btn-secondary">Previous</button>
+                <button id="next-btn" class="btn">Next</button>
+                <button id="submit-subject-btn" class="btn btn-success hidden">Submit Subject</button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results-section" class="card hidden">
+            <div class="result-container">
+                <h2>Exam Results</h2>
+                <div class="score-circle" id="score-circle">85%</div>
+                <h3 id="student-result-info">John Doe - Grade 10</h3>
+                
+                <div id="subject-results">
+                    <!-- Subject results will be dynamically inserted here -->
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="print-btn" class="btn no-print">Print Results</button>
+                    <button id="export-btn" class="btn btn-success no-print">Export to Excel</button>
+                    <button id="retake-btn" class="btn btn-secondary no-print">Retake Exam</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Application state
+        const state = {
+            studentName: '',
+            studentClass: '',
+            selectedSubjects: [],
+            currentSubjectIndex: 0,
+            currentQuestion: 0,
+            answers: {},
+            timer: null,
+            timeLeft: 5400, // 1 hour 30 minutes in seconds (90 * 60 = 5400)
+            classes: {
+                jss1: {
+                    name: 'JSS 1',
+                    subjects: [
+                        'english', 'mathematics', 'basic-science', 'basic-technology', 
+                        'social-studies', 'business-studies', 'home-economics', 'french', 
+                        'computer-studies', 'civic-education', 'creative-arts', 'physical-education'
+                    ]
+                },
+                jss2: {
+                    name: 'JSS 2',
+                    subjects: [
+                        'english', 'mathematics', 'basic-science', 'basic-technology', 
+                        'social-studies', 'business-studies', 'home-economics', 'french', 
+                        'computer-studies', 'civic-education', 'creative-arts', 'physical-education'
+                    ]
+                },
+                jss3: {
+                    name: 'JSS 3',
+                    subjects: [
+                        'english', 'mathematics', 'basic-science', 'basic-technology', 
+                        'social-studies', 'business-studies', 'home-economics', 'french', 
+                        'computer-studies', 'civic-education', 'creative-arts', 'physical-education'
+                    ]
+                },
+                ss1: {
+                    name: 'SS 1',
+                    subjects: [
+                        'english', 'mathematics', 'physics', 'chemistry', 'biology', 
+                        'further-mathematics', 'geography', 'government', 'economics', 
+                        'literature', 'christian-religious-studies', 'islamic-religious-studies',
+                        'history', 'computer-science', 'agricultural-science'
+                    ]
+                },
+                ss2: {
+                    name: 'SS 2',
+                    subjects: [
+                        'english', 'mathematics', 'physics', 'chemistry', 'biology', 
+                        'further-mathematics', 'geography', 'government', 'economics', 
+                        'literature', 'christian-religious-studies', 'islamic-religious-studies',
+                        'history', 'computer-science', 'agricultural-science'
+                    ]
+                },
+                ss3: {
+                    name: 'SS 3',
+                    subjects: [
+                        'english', 'mathematics', 'physics', 'chemistry', 'biology', 
+                        'further-mathematics', 'geography', 'government', 'economics', 
+                        'literature', 'christian-religious-studies', 'islamic-religious-studies',
+                        'history', 'computer-science', 'agricultural-science'
+                    ]
+                }
+            },
+            subjects: {
+                // Core subjects for all classes
+                english: {
+                    name: 'English Language',
+                    questions: [
+                        {
+                            question: "Which of the following is a synonym for 'benevolent'?",
+                            options: ["Kind", "Cruel", "Indifferent", "Hostile"],
+                            correct: 0
+                        },
+                        {
+                            question: "What is the past tense of 'run'?",
+                            options: ["Runned", "Ran", "Running", "Runs"],
+                            correct: 1
+                        },
+                        {
+                            question: "Identify the preposition in this sentence: 'The book is on the table.'",
+                            options: ["Book", "Is", "On", "Table"],
+                            correct: 2
+                        },
+                        {
+                            question: "Which word is an adjective?",
+                            options: ["Quickly", "Happiness", "Beautiful", "Run"],
+                            correct: 2
+                        },
+                        {
+                            question: "What is the main theme of Shakespeare's 'Romeo and Juliet'?",
+                            options: ["Revenge", "Love", "Betrayal", "Ambition"],
+                            correct: 1
+                        }
+                    ]
+                },
+                mathematics: {
+                    name: 'Mathematics',
+                    questions: [
+                        {
+                            question: "What is 15% of 200?",
+                            options: ["15", "30", "20", "25"],
+                            correct: 1
+                        },
+                        {
+                            question: "Solve for x: 2x + 5 = 15",
+                            options: ["5", "10", "7.5", "8"],
+                            correct: 0
+                        },
+                        {
+                            question: "What is the area of a circle with radius 7cm? (π = 22/7)",
+                            options: ["44 cm²", "154 cm²", "22 cm²", "77 cm²"],
+                            correct: 1
+                        },
+                        {
+                            question: "If a triangle has angles 45°, 45°, and 90°, what type of triangle is it?",
+                            options: ["Equilateral", "Isosceles", "Scalene", "Right-angled"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is the value of 3² + 4²?",
+                            options: ["7", "12", "25", "5"],
+                            correct: 2
+                        }
+                    ]
+                },
+                // JSS Subjects
+                'basic-science': {
+                    name: 'Basic Science',
+                    questions: [
+                        {
+                            question: "What is the basic unit of life?",
+                            options: ["Atom", "Cell", "Molecule", "Organ"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which gas do plants use for photosynthesis?",
+                            options: ["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is the chemical symbol for water?",
+                            options: ["H2O", "O2", "CO2", "NaCl"],
+                            correct: 0
+                        },
+                        {
+                            question: "Which of these is a renewable energy source?",
+                            options: ["Coal", "Solar", "Natural gas", "Petroleum"],
+                            correct: 1
+                        },
+                        {
+                            question: "What force pulls objects toward the center of the Earth?",
+                            options: ["Magnetism", "Gravity", "Friction", "Tension"],
+                            correct: 1
+                        }
+                    ]
+                },
+                'basic-technology': {
+                    name: 'Basic Technology',
+                    questions: [
+                        {
+                            question: "What does CPU stand for in computing?",
+                            options: ["Central Processing Unit", "Computer Processing Unit", "Central Program Utility", "Computer Program Utility"],
+                            correct: 0
+                        },
+                        {
+                            question: "Which tool is used for measuring length?",
+                            options: ["Ruler", "Thermometer", "Beaker", "Scale"],
+                            correct: 0
+                        },
+                        {
+                            question: "What is the main function of a lever?",
+                            options: ["To cut objects", "To lift heavy objects", "To measure temperature", "To join materials"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which material is a good conductor of electricity?",
+                            options: ["Wood", "Plastic", "Copper", "Rubber"],
+                            correct: 2
+                        },
+                        {
+                            question: "What type of energy is stored in a battery?",
+                            options: ["Kinetic energy", "Chemical energy", "Thermal energy", "Sound energy"],
+                            correct: 1
+                        }
+                    ]
+                },
+                'social-studies': {
+                    name: 'Social Studies',
+                    questions: [
+                        {
+                            question: "What is the study of human society called?",
+                            options: ["Biology", "Sociology", "Psychology", "Geography"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which continent is Nigeria located in?",
+                            options: ["Asia", "Europe", "Africa", "South America"],
+                            correct: 2
+                        },
+                        {
+                            question: "What is the capital city of Nigeria?",
+                            options: ["Lagos", "Kano", "Abuja", "Port Harcourt"],
+                            correct: 2
+                        },
+                        {
+                            question: "Which of these is a human right?",
+                            options: ["Right to education", "Right to own a car", "Right to be rich", "Right to travel abroad"],
+                            correct: 0
+                        },
+                        {
+                            question: "What is the main purpose of government?",
+                            options: ["To make people rich", "To maintain law and order", "To control all businesses", "To provide free housing"],
+                            correct: 1
+                        }
+                    ]
+                },
+                'business-studies': {
+                    name: 'Business Studies',
+                    questions: [
+                        {
+                            question: "What is the exchange of goods and services called?",
+                            options: ["Trade", "Production", "Consumption", "Distribution"],
+                            correct: 0
+                        },
+                        {
+                            question: "Which document is used to record business transactions?",
+                            options: ["Invoice", "Receipt", "Ledger", "All of the above"],
+                            correct: 3
+                        },
+                        {
+                            question: "What does ROI stand for in business?",
+                            options: ["Return on Investment", "Rate of Interest", "Return on Income", "Rate of Inflation"],
+                            correct: 0
+                        },
+                        {
+                            question: "Which of these is a type of business organization?",
+                            options: ["Sole proprietorship", "Partnership", "Corporation", "All of the above"],
+                            correct: 3
+                        },
+                        {
+                            question: "What is the purpose of advertising?",
+                            options: ["To increase sales", "To reduce costs", "To hire employees", "To pay taxes"],
+                            correct: 0
+                        }
+                    ]
+                },
+                'home-economics': {
+                    name: 'Home Economics',
+                    questions: [
+                        {
+                            question: "Which nutrient is essential for building muscles?",
+                            options: ["Carbohydrates", "Proteins", "Fats", "Vitamins"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is the recommended temperature for storing frozen foods?",
+                            options: ["0°C", "-10°C", "-18°C", "5°C"],
+                            correct: 2
+                        },
+                        {
+                            question: "Which sewing tool is used to measure body dimensions?",
+                            options: ["Tape measure", "Scissors", "Needle", "Thimble"],
+                            correct: 0
+                        },
+                        {
+                            question: "What is the purpose of budgeting in home management?",
+                            options: ["To spend all money quickly", "To plan and control expenses", "To avoid paying bills", "To save all money without spending"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which of these is a kitchen safety practice?",
+                            options: ["Leaving knives on the counter", "Wiping spills immediately", "Cooking with loose sleeves", "Storing chemicals near food"],
+                            correct: 1
+                        }
+                    ]
+                },
+                french: {
+                    name: 'French',
+                    questions: [
+                        {
+                            question: "How do you say 'hello' in French?",
+                            options: ["Bonjour", "Au revoir", "Merci", "S'il vous plaît"],
+                            correct: 0
+                        },
+                        {
+                            question: "What is the French word for 'thank you'?",
+                            options: ["Bonjour", "Au revoir", "Merci", "S'il vous plaît"],
+                            correct: 2
+                        },
+                        {
+                            question: "How do you say 'goodbye' in French?",
+                            options: ["Bonjour", "Au revoir", "Merci", "S'il vous plaît"],
+                            correct: 1
+                        },
+                        {
+                            question: "What does 'je m'appelle' mean in English?",
+                            options: ["I am happy", "My name is", "I am from", "How are you"],
+                            correct: 1
+                        },
+                        {
+                            question: "How do you say 'please' in French?",
+                            options: ["Bonjour", "Au revoir", "Merci", "S'il vous plaît"],
+                            correct: 3
+                        }
+                    ]
+                },
+                'computer-studies': {
+                    name: 'Computer Studies',
+                    questions: [
+                        {
+                            question: "What does RAM stand for?",
+                            options: ["Random Access Memory", "Readily Available Memory", "Random Allocation Memory", "Read Access Memory"],
+                            correct: 0
+                        },
+                        {
+                            question: "Which of these is an input device?",
+                            options: ["Monitor", "Printer", "Keyboard", "Speaker"],
+                            correct: 2
+                        },
+                        {
+                            question: "What is the binary equivalent of decimal 10?",
+                            options: ["1010", "1001", "1100", "1110"],
+                            correct: 0
+                        },
+                        {
+                            question: "Which protocol is used for secure web browsing?",
+                            options: ["HTTP", "FTP", "HTTPS", "SMTP"],
+                            correct: 2
+                        },
+                        {
+                            question: "What does CPU stand for?",
+                            options: ["Central Processing Unit", "Computer Processing Unit", "Central Program Utility", "Computer Program Utility"],
+                            correct: 0
+                        }
+                    ]
+                },
+                'civic-education': {
+                    name: 'Civic Education',
+                    questions: [
+                        {
+                            question: "What is the supreme law of Nigeria?",
+                            options: ["The Constitution", "The National Assembly Act", "The President's Decree", "The Supreme Court Ruling"],
+                            correct: 0
+                        },
+                        {
+                            question: "Who is the current President of Nigeria?",
+                            options: ["Muhammadu Buhari", "Bola Tinubu", "Goodluck Jonathan", "Yemi Osinbajo"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is the voting age in Nigeria?",
+                            options: ["16 years", "18 years", "21 years", "25 years"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which of these is a civic responsibility?",
+                            options: ["Paying taxes", "Driving a car", "Owning a house", "Traveling abroad"],
+                            correct: 0
+                        },
+                        {
+                            question: "What does NYSC stand for?",
+                            options: ["National Youth Service Corps", "National Youth Security Corps", "Nigerian Youth Service Corps", "Nigerian Youth Security Corps"],
+                            correct: 0
+                        }
+                    ]
+                },
+                'creative-arts': {
+                    name: 'Creative Arts',
+                    questions: [
+                        {
+                            question: "Which of these is a primary color?",
+                            options: ["Green", "Orange", "Red", "Purple"],
+                            correct: 2
+                        },
+                        {
+                            question: "What is the name of the person who writes plays?",
+                            options: ["Poet", "Playwright", "Novelist", "Director"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which instrument is played by blowing air through it?",
+                            options: ["Guitar", "Piano", "Flute", "Drum"],
+                            correct: 2
+                        },
+                        {
+                            question: "What is the art of making pots from clay called?",
+                            options: ["Sculpting", "Pottery", "Weaving", "Painting"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which of these is a Nigerian traditional dance?",
+                            options: ["Ballet", "Bata", "Salsa", "Tango"],
+                            correct: 1
+                        }
+                    ]
+                },
+                'physical-education': {
+                    name: 'Physical Education',
+                    questions: [
+                        {
+                            question: "How many players are in a football team?",
+                            options: ["9", "10", "11", "12"],
+                            correct: 2
+                        },
+                        {
+                            question: "Which of these is not a track event?",
+                            options: ["100m sprint", "Long jump", "Marathon", "Hurdles"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is the recommended amount of daily physical activity for children?",
+                            options: ["30 minutes", "60 minutes", "90 minutes", "120 minutes"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which nutrient provides the most energy for physical activity?",
+                            options: ["Proteins", "Carbohydrates", "Fats", "Vitamins"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is the purpose of warming up before exercise?",
+                            options: ["To tire the muscles", "To prevent injuries", "To save time", "To look professional"],
+                            correct: 1
+                        }
+                    ]
+                },
+                // SS Subjects
+                physics: {
+                    name: 'Physics',
+                    questions: [
+                        {
+                            question: "What is the SI unit of force?",
+                            options: ["Joule", "Newton", "Watt", "Pascal"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which law states that every action has an equal and opposite reaction?",
+                            options: ["Newton's First Law", "Newton's Second Law", "Newton's Third Law", "Law of Gravitation"],
+                            correct: 2
+                        },
+                        {
+                            question: "What is the speed of light in vacuum?",
+                            options: ["300,000 km/s", "150,000 km/s", "500,000 km/s", "1,000,000 km/s"],
+                            correct: 0
+                        },
+                        {
+                            question: "Which of these is a vector quantity?",
+                            options: ["Mass", "Time", "Velocity", "Temperature"],
+                            correct: 2
+                        },
+                        {
+                            question: "What does the law of conservation of energy state?",
+                            options: ["Energy can be created", "Energy can be destroyed", "Energy cannot be created or destroyed", "Energy increases over time"],
+                            correct: 2
+                        }
+                    ]
+                },
+                chemistry: {
+                    name: 'Chemistry',
+                    questions: [
+                        {
+                            question: "What is the chemical symbol for gold?",
+                            options: ["Go", "Gd", "Au", "Ag"],
+                            correct: 2
+                        },
+                        {
+                            question: "What is the pH value of pure water?",
+                            options: ["0", "7", "14", "10"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which gas is most abundant in Earth's atmosphere?",
+                            options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"],
+                            correct: 2
+                        },
+                        {
+                            question: "What is the smallest unit of an element that retains its properties?",
+                            options: ["Molecule", "Atom", "Cell", "Proton"],
+                            correct: 1
+                        },
+                        {
+                            question: "What process do plants use to convert sunlight into energy?",
+                            options: ["Respiration", "Photosynthesis", "Transpiration", "Fermentation"],
+                            correct: 1
+                        }
+                    ]
+                },
+                biology: {
+                    name: 'Biology',
+                    questions: [
+                        {
+                            question: "What is the basic unit of life?",
+                            options: ["Atom", "Cell", "Molecule", "Organ"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which organ is responsible for pumping blood throughout the body?",
+                            options: ["Lungs", "Liver", "Heart", "Brain"],
+                            correct: 2
+                        },
+                        {
+                            question: "What process do plants use to make their own food?",
+                            options: ["Respiration", "Photosynthesis", "Digestion", "Fermentation"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which of these is not a type of blood cell?",
+                            options: ["Red blood cell", "White blood cell", "Platelet", "Nerve cell"],
+                            correct: 3
+                        },
+                        {
+                            question: "What is the main function of the respiratory system?",
+                            options: ["Transport nutrients", "Exchange gases", "Provide structure", "Produce hormones"],
+                            correct: 1
+                        }
+                    ]
+                },
+                'further-mathematics': {
+                    name: 'Further Mathematics',
+                    questions: [
+                        {
+                            question: "What is the derivative of x²?",
+                            options: ["x", "2x", "2", "x²"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is the value of i² in complex numbers?",
+                            options: ["1", "-1", "i", "-i"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is the integral of 2x?",
+                            options: ["x²", "x² + C", "2", "2x²"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which of these is a trigonometric identity?",
+                            options: ["sin²θ + cos²θ = 1", "sinθ + cosθ = 1", "tanθ = sinθ", "cosθ = 1/sinθ"],
+                            correct: 0
+                        },
+                        {
+                            question: "What is the probability of getting a head when flipping a fair coin?",
+                            options: ["0", "0.25", "0.5", "1"],
+                            correct: 2
+                        }
+                    ]
+                },
+                geography: {
+                    name: 'Geography',
+                    questions: [
+                        {
+                            question: "What is the longest river in the world?",
+                            options: ["Amazon", "Nile", "Yangtze", "Mississippi"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which continent is the largest by area?",
+                            options: ["Africa", "Asia", "North America", "Europe"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is the capital of Australia?",
+                            options: ["Sydney", "Melbourne", "Canberra", "Perth"],
+                            correct: 2
+                        },
+                        {
+                            question: "Which ocean is the largest?",
+                            options: ["Atlantic", "Indian", "Arctic", "Pacific"],
+                            correct: 3
+                        },
+                        {
+                            question: "What is the study of maps called?",
+                            options: ["Geology", "Cartography", "Topography", "Meteorology"],
+                            correct: 1
+                        }
+                    ]
+                },
+                government: {
+                    name: 'Government',
+                    questions: [
+                        {
+                            question: "What is the supreme law of the United States?",
+                            options: ["The Declaration of Independence", "The Constitution", "The Bill of Rights", "The Federalist Papers"],
+                            correct: 1
+                        },
+                        {
+                            question: "How many branches are there in the U.S. government?",
+                            options: ["Two", "Three", "Four", "Five"],
+                            correct: 1
+                        },
+                        {
+                            question: "Who is the head of the executive branch?",
+                            options: ["The Chief Justice", "The Speaker of the House", "The President", "The Senate Majority Leader"],
+                            correct: 2
+                        },
+                        {
+                            question: "What are the first ten amendments to the Constitution called?",
+                            options: ["The Preamble", "The Articles of Confederation", "The Bill of Rights", "The Declaration of Independence"],
+                            correct: 2
+                        },
+                        {
+                            question: "How many members are in the U.S. Senate?",
+                            options: ["50", "100", "435", "538"],
+                            correct: 1
+                        }
+                    ]
+                },
+                economics: {
+                    name: 'Economics',
+                    questions: [
+                        {
+                            question: "What does GDP stand for?",
+                            options: ["Gross Domestic Product", "General Domestic Price", "Gross Demand Product", "General Demand Price"],
+                            correct: 0
+                        },
+                        {
+                            question: "What is the basic economic problem?",
+                            options: ["Unemployment", "Inflation", "Scarcity", "Taxation"],
+                            correct: 2
+                        },
+                        {
+                            question: "Which of these is a factor of production?",
+                            options: ["Money", "Labor", "Interest", "Price"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is inflation?",
+                            options: ["Increase in prices", "Decrease in prices", "Increase in employment", "Decrease in employment"],
+                            correct: 0
+                        },
+                        {
+                            question: "What is the role of a central bank?",
+                            options: ["Print money", "Control monetary policy", "Manage businesses", "Set prices"],
+                            correct: 1
+                        }
+                    ]
+                },
+                literature: {
+                    name: 'Literature in English',
+                    questions: [
+                        {
+                            question: "Who wrote 'Romeo and Juliet'?",
+                            options: ["Charles Dickens", "William Shakespeare", "Jane Austen", "Mark Twain"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is the main character in a story called?",
+                            options: ["Antagonist", "Protagonist", "Narrator", "Author"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is a comparison using 'like' or 'as' called?",
+                            options: ["Metaphor", "Simile", "Hyperbole", "Personification"],
+                            correct: 1
+                        },
+                        {
+                            question: "What genre is 'Pride and Prejudice'?",
+                            options: ["Science Fiction", "Romance", "Mystery", "Historical Fiction"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is the repetition of initial consonant sounds called?",
+                            options: ["Rhyme", "Alliteration", "Onomatopoeia", "Assonance"],
+                            correct: 1
+                        }
+                    ]
+                },
+                'christian-religious-studies': {
+                    name: 'Christian Religious Studies',
+                    questions: [
+                        {
+                            question: "How many books are in the New Testament?",
+                            options: ["27", "39", "66", "50"],
+                            correct: 0
+                        },
+                        {
+                            question: "Who was the first king of Israel?",
+                            options: ["David", "Solomon", "Saul", "Samuel"],
+                            correct: 2
+                        },
+                        {
+                            question: "Which disciple denied Jesus three times?",
+                            options: ["Peter", "John", "James", "Andrew"],
+                            correct: 0
+                        },
+                        {
+                            question: "What is the first book of the Bible?",
+                            options: ["Exodus", "Genesis", "Matthew", "Psalms"],
+                            correct: 1
+                        },
+                        {
+                            question: "How many disciples did Jesus have?",
+                            options: ["10", "12", "15", "20"],
+                            correct: 1
+                        }
+                    ]
+                },
+                'islamic-religious-studies': {
+                    name: 'Islamic Religious Studies',
+                    questions: [
+                        {
+                            question: "How many pillars of Islam are there?",
+                            options: ["3", "4", "5", "6"],
+                            correct: 2
+                        },
+                        {
+                            question: "What is the holy book of Islam?",
+                            options: ["Bible", "Torah", "Quran", "Psalms"],
+                            correct: 2
+                        },
+                        {
+                            question: "Which city is considered holy in Islam?",
+                            options: ["Mecca", "Jerusalem", "Medina", "All of the above"],
+                            correct: 3
+                        },
+                        {
+                            question: "Who was the first caliph after Prophet Muhammad?",
+                            options: ["Umar", "Abu Bakr", "Uthman", "Ali"],
+                            correct: 1
+                        },
+                        {
+                            question: "How many times do Muslims pray in a day?",
+                            options: ["3", "4", "5", "6"],
+                            correct: 2
+                        }
+                    ]
+                },
+                history: {
+                    name: 'History',
+                    questions: [
+                        {
+                            question: "When did World War II end?",
+                            options: ["1943", "1945", "1947", "1950"],
+                            correct: 1
+                        },
+                        {
+                            question: "Who was the first president of the United States?",
+                            options: ["Thomas Jefferson", "George Washington", "Abraham Lincoln", "John Adams"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which ancient civilization built the pyramids?",
+                            options: ["Greeks", "Romans", "Egyptians", "Mayans"],
+                            correct: 2
+                        },
+                        {
+                            question: "What was the main cause of the Cold War?",
+                            options: ["Economic depression", "Ideological differences", "Territorial disputes", "Religious conflicts"],
+                            correct: 1
+                        },
+                        {
+                            question: "When did the Renaissance begin?",
+                            options: ["12th century", "14th century", "16th century", "18th century"],
+                            correct: 1
+                        }
+                    ]
+                },
+                'computer-science': {
+                    name: 'Computer Science',
+                    questions: [
+                        {
+                            question: "What does HTML stand for?",
+                            options: ["Hyper Text Markup Language", "High Tech Modern Language", "Hyper Transfer Markup Language", "High Text Modern Language"],
+                            correct: 0
+                        },
+                        {
+                            question: "Which of these is a programming language?",
+                            options: ["HTML", "CSS", "JavaScript", "XML"],
+                            correct: 2
+                        },
+                        {
+                            question: "What is the binary equivalent of decimal 15?",
+                            options: ["1111", "1010", "1100", "1001"],
+                            correct: 0
+                        },
+                        {
+                            question: "What does SQL stand for?",
+                            options: ["Structured Query Language", "Simple Question Language", "Structured Question Language", "Simple Query Language"],
+                            correct: 0
+                        },
+                        {
+                            question: "Which data structure uses LIFO (Last In First Out) principle?",
+                            options: ["Queue", "Stack", "Array", "Linked List"],
+                            correct: 1
+                        }
+                    ]
+                },
+                'agricultural-science': {
+                    name: 'Agricultural Science',
+                    questions: [
+                        {
+                            question: "Which of these is a cereal crop?",
+                            options: ["Cassava", "Maize", "Yam", "Potato"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is the process of turning soil called?",
+                            options: ["Harvesting", "Tilling", "Planting", "Irrigating"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which animal is known as 'the ship of the desert'?",
+                            options: ["Horse", "Camel", "Donkey", "Goat"],
+                            correct: 1
+                        },
+                        {
+                            question: "What is the main function of chlorophyll in plants?",
+                            options: ["Absorb water", "Absorb sunlight", "Produce flowers", "Strengthen stems"],
+                            correct: 1
+                        },
+                        {
+                            question: "Which of these is a method of irrigation?",
+                            options: ["Drip irrigation", "Spray irrigation", "Flood irrigation", "All of the above"],
+                            correct: 3
+                        }
+                    ]
+                }
+            }
+        };
+
+        // DOM elements
+        const loginSection = document.getElementById('login-section');
+        const subjectSection = document.getElementById('subject-section');
+        const examSection = document.getElementById('exam-section');
+        const resultsSection = document.getElementById('results-section');
+        
+        const startExamBtn = document.getElementById('start-exam-btn');
+        const classCards = document.querySelectorAll('.class-card');
+        const subjectGrid = document.getElementById('subject-grid');
+        const confirmSubjectsBtn = document.getElementById('confirm-subjects-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitSubjectBtn = document.getElementById('submit-subject-btn');
+        const printBtn = document.getElementById('print-btn');
+        const exportBtn = document.getElementById('export-btn');
+        const retakeBtn = document.getElementById('retake-btn');
+        
+        const classInfo = document.getElementById('class-info');
+        const selectionInfo = document.getElementById('selection-info');
+        const selectedCountEl = document.getElementById('selected-count');
+        const currentSubjectNameEl = document.getElementById('current-subject-name');
+        const currentSubjectEl = document.getElementById('current-subject');
+        const currentQuestionEl = document.getElementById('current-question');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const timerEl = document.getElementById('timer');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const studentResultInfo = document.getElementById('student-result-info');
+        const scoreCircle = document.getElementById('score-circle');
+        const subjectResults = document.getElementById('subject-results');
+        const examProgress = document.getElementById('exam-progress');
+        const progressText = document.getElementById('progress-text');
+
+        // Event listeners
+        startExamBtn.addEventListener('click', startExam);
+        classCards.forEach(card => {
+            card.addEventListener('click', () => selectClass(card.dataset.class));
+        });
+        confirmSubjectsBtn.addEventListener('click', confirmSubjects);
+        prevBtn.addEventListener('click', showPreviousQuestion);
+        nextBtn.addEventListener('click', showNextQuestion);
+        submitSubjectBtn.addEventListener('click', submitSubject);
+        printBtn.addEventListener('click', printResults);
+        exportBtn.addEventListener('click', exportToExcel);
+        retakeBtn.addEventListener('click', retakeExam);
+
+        // Functions
+        function selectClass(selectedClass) {
+            // Remove selected class from all cards
+            classCards.forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked card
+            document.querySelector(`.class-card[data-class="${selectedClass}"]`).classList.add('selected');
+            
+            // Store selected class
+            state.studentClass = selectedClass;
+        }
+
+        function startExam() {
+            const name = document.getElementById('student-name').value.trim();
+            
+            if (!name || !state.studentClass) {
+                alert('Please enter your name and select your class');
+                return;
+            }
+            
+            state.studentName = name;
+            
+            // Update class info text
+            classInfo.textContent = `Please select exactly 6 subjects for your ${state.classes[state.studentClass].name} exam. You have 1 hour 30 minutes for each subject.`;
+            
+            // Populate subject grid based on selected class
+            populateSubjectGrid();
+            
+            loginSection.classList.add('hidden');
+            subjectSection.classList.remove('hidden');
+        }
+
+        function populateSubjectGrid() {
+            subjectGrid.innerHTML = '';
+            
+            state.classes[state.studentClass].subjects.forEach(subjectKey => {
+                const subject = state.subjects[subjectKey];
+                const subjectCard = document.createElement('div');
+                subjectCard.className = 'subject-card';
+                subjectCard.dataset.subject = subjectKey;
+                subjectCard.innerHTML = `
+                    <div class="subject-icon">${subject.name.substring(0, 2).toUpperCase()}</div>
+                    <div class="subject-name">${subject.name}</div>
+                    <div class="subject-duration">1:30 hours</div>
+                `;
+                subjectCard.addEventListener('click', () => toggleSubjectSelection(subjectKey));
+                subjectGrid.appendChild(subjectCard);
+            });
+        }
+
+        function toggleSubjectSelection(subject) {
+            const index = state.selectedSubjects.indexOf(subject);
+            const card = document.querySelector(`.subject-card[data-subject="${subject}"]`);
+            
+            if (index === -1) {
+                // Add subject if less than 6 selected
+                if (state.selectedSubjects.length < 6) {
+                    state.selectedSubjects.push(subject);
+                    card.classList.add('selected');
+                } else {
+                    alert('You can only select 6 subjects. Please deselect one first.');
+                    return;
+                }
+            } else {
+                // Remove subject
+                state.selectedSubjects.splice(index, 1);
+                card.classList.remove('selected');
+            }
+            
+            // Update selection info
+            selectedCountEl.textContent = state.selectedSubjects.length;
+            
+            // Show/hide confirm button
+            if (state.selectedSubjects.length === 6) {
+                confirmSubjectsBtn.classList.remove('hidden');
+            } else {
+                confirmSubjectsBtn.classList.add('hidden');
+            }
+        }
+
+        function confirmSubjects() {
+            if (state.selectedSubjects.length !== 6) {
+                alert('Please select exactly 6 subjects');
+                return;
+            }
+            
+            // Initialize answers for all selected subjects
+            state.selectedSubjects.forEach(subject => {
+                if (!state.answers[subject]) {
+                    state.answers[subject] = Array(state.subjects[subject].questions.length).fill(-1);
+                }
+            });
+            
+            // Start with the first subject
+            state.currentSubjectIndex = 0;
+            state.currentQuestion = 0;
+            state.timeLeft = 5400; // 1 hour 30 minutes in seconds
+            
+            subjectSection.classList.add('hidden');
+            examSection.classList.remove('hidden');
+            
+            updateExamDisplay();
+            startTimer();
+        }
+
+        function updateExamDisplay() {
+            const currentSubjectKey = state.selectedSubjects[state.currentSubjectIndex];
+            const subject = state.subjects[currentSubjectKey];
+            const question = subject.questions[state.currentQuestion];
+            
+            // Update progress
+            const progressPercent = (state.currentSubjectIndex / state.selectedSubjects.length) * 100;
+            examProgress.style.width = `${progressPercent}%`;
+            progressText.textContent = `Subject ${state.currentSubjectIndex + 1} of ${state.selectedSubjects.length}: ${subject.name}`;
+            
+            currentSubjectNameEl.textContent = subject.name;
+            currentSubjectEl.textContent = subject.name;
+            currentQuestionEl.textContent = state.currentQuestion + 1;
+            totalQuestionsEl.textContent = subject.questions.length;
+            questionNumberEl.textContent = state.currentQuestion + 1;
+            questionTextEl.textContent = question.question;
+            
+            // Update options
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionEl = document.createElement('div');
+                optionEl.className = 'option';
+                if (state.answers[currentSubjectKey][state.currentQuestion] === index) {
+                    optionEl.classList.add('selected');
+                }
+                optionEl.textContent = option;
+                optionEl.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionEl);
+            });
+            
+            // Update navigation buttons
+            prevBtn.disabled = state.currentQuestion === 0;
+            nextBtn.disabled = state.currentQuestion === subject.questions.length - 1;
+            
+            // Show submit button if on last question
+            if (state.currentQuestion === subject.questions.length - 1) {
+                submitSubjectBtn.classList.remove('hidden');
+            } else {
+                submitSubjectBtn.classList.add('hidden');
+            }
+        }
+
+        function selectOption(optionIndex) {
+            const currentSubjectKey = state.selectedSubjects[state.currentSubjectIndex];
+            state.answers[currentSubjectKey][state.currentQuestion] = optionIndex;
+            updateExamDisplay();
+        }
+
+        function showPreviousQuestion() {
+            if (state.currentQuestion > 0) {
+                state.currentQuestion--;
+                updateExamDisplay();
+            }
+        }
+
+        function showNextQuestion() {
+            const currentSubjectKey = state.selectedSubjects[state.currentSubjectIndex];
+            const subject = state.subjects[currentSubjectKey];
+            if (state.currentQuestion < subject.questions.length - 1) {
+                state.currentQuestion++;
+                updateExamDisplay();
+            }
+        }
+
+        function startTimer() {
+            clearInterval(state.timer);
+            updateTimerDisplay();
+            
+            state.timer = setInterval(() => {
+                state.timeLeft--;
+                updateTimerDisplay();
+                
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timer);
+                    autoSubmitSubject();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const hours = Math.floor(state.timeLeft / 3600);
+            const minutes = Math.floor((state.timeLeft % 3600) / 60);
+            const seconds = state.timeLeft % 60;
+            
+            timerEl.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Change color when time is running out (last 5 minutes)
+            if (state.timeLeft <= 300) {
+                timerEl.style.color = '#ff6b6b';
+            } else {
+                timerEl.style.color = 'white';
+            }
+        }
+
+        function autoSubmitSubject() {
+            alert(`Time's up for ${state.subjects[state.selectedSubjects[state.currentSubjectIndex]].name}! Moving to next subject.`);
+            submitSubject();
+        }
+
+        function submitSubject() {
+            clearInterval(state.timer);
+            
+            // Move to next subject or show results
+            if (state.currentSubjectIndex < state.selectedSubjects.length - 1) {
+                state.currentSubjectIndex++;
+                state.currentQuestion = 0;
+                state.timeLeft = 5400; // Reset to 1 hour 30 minutes
+                updateExamDisplay();
+                startTimer();
+            } else {
+                // All subjects completed, show results
+                calculateResults();
+                examSection.classList.add('hidden');
+                resultsSection.classList.remove('hidden');
+            }
+        }
+
+        function calculateResults() {
+            let totalCorrect = 0;
+            let totalQuestions = 0;
+            
+            // Update student info
+            studentResultInfo.textContent = `${state.studentName} - ${state.classes[state.studentClass].name}`;
+            
+            // Calculate scores for each subject
+            subjectResults.innerHTML = '';
+            for (const subjectKey of state.selectedSubjects) {
+                if (state.answers[subjectKey]) {
+                    const subject = state.subjects[subjectKey];
+                    const userAnswers = state.answers[subjectKey];
+                    let correctCount = 0;
+                    
+                    userAnswers.forEach((answer, index) => {
+                        if (answer === subject.questions[index].correct) {
+                            correctCount++;
+                        }
+                    });
+                    
+                    const percentage = Math.round((correctCount / subject.questions.length) * 100);
+                    totalCorrect += correctCount;
+                    totalQuestions += subject.questions.length;
+                    
+                    const subjectResultEl = document.createElement('div');
+                    subjectResultEl.className = 'subject-score';
+                    subjectResultEl.innerHTML = `
+                        <div>${subject.name}</div>
+                        <div>${correctCount}/${subject.questions.length} (${percentage}%)</div>
+                    `;
+                    subjectResults.appendChild(subjectResultEl);
+                }
+            }
+            
+            // Calculate overall score
+            const overallPercentage = Math.round((totalCorrect / totalQuestions) * 100);
+            scoreCircle.textContent = `${overallPercentage}%`;
+            
+            // Color code the score
+            if (overallPercentage >= 80) {
+                scoreCircle.style.background = '#28a745';
+            } else if (overallPercentage >= 60) {
+                scoreCircle.style.background = '#ffc107';
+                scoreCircle.style.color = '#212529';
+            } else {
+                scoreCircle.style.background = '#dc3545';
+            }
+        }
+
+        function printResults() {
+            window.print();
+        }
+
+        function exportToExcel() {
+            // Prepare data for Excel
+            const data = [];
+            
+            // Add header
+            data.push(['Student Name', 'Class', 'Subject', 'Score', 'Percentage']);
+            
+            // Add subject results
+            for (const subjectKey of state.selectedSubjects) {
+                if (state.answers[subjectKey]) {
+                    const subject = state.subjects[subjectKey];
+                    const userAnswers = state.answers[subjectKey];
+                    let correctCount = 0;
+                    
+                    userAnswers.forEach((answer, index) => {
+                        if (answer === subject.questions[index].correct) {
+                            correctCount++;
+                        }
+                    });
+                    
+                    const percentage = Math.round((correctCount / subject.questions.length) * 100);
+                    
+                    data.push([
+                        state.studentName,
+                        state.classes[state.studentClass].name,
+                        subject.name,
+                        `${correctCount}/${subject.questions.length}`,
+                        `${percentage}%`
+                    ]);
+                }
+            }
+            
+            // Calculate overall score
+            let totalCorrect = 0;
+            let totalQuestions = 0;
+            
+            for (const subjectKey of state.selectedSubjects) {
+                if (state.answers[subjectKey]) {
+                    const subject = state.subjects[subjectKey];
+                    const userAnswers = state.answers[subjectKey];
+                    
+                    userAnswers.forEach((answer, index) => {
+                        if (answer === subject.questions[index].correct) {
+                            totalCorrect++;
+                        }
+                    });
+                    
+                    totalQuestions += subject.questions.length;
+                }
+            }
+            
+            const overallPercentage = Math.round((totalCorrect / totalQuestions) * 100);
+            
+            // Add overall result
+            data.push([]);
+            data.push(['Overall Result', '', '', `${totalCorrect}/${totalQuestions}`, `${overallPercentage}%`]);
+            
+            // Create worksheet and workbook
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Exam Results');
+            
+            // Generate Excel file and trigger download
+            XLSX.writeFile(wb, `ExamFocus_Results_${state.studentName.replace(/\s+/g, '_')}.xlsx`);
+        }
+
+        function retakeExam() {
+            // Reset state
+            state.selectedSubjects = [];
+            state.currentSubjectIndex = 0;
+            state.currentQuestion = 0;
+            state.answers = {};
+            
+            // Reset UI
+            document.querySelectorAll('.subject-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            selectedCountEl.textContent = '0';
+            confirmSubjectsBtn.classList.add('hidden');
+            
+            resultsSection.classList.add('hidden');
+            subjectSection.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
